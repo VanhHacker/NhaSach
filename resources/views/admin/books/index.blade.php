@@ -79,7 +79,7 @@
                                 @endif
                             </td>
                             <td class="fw-semibold">{{ $book->title }}</td>
-                            <td>{{ $book->author }}</td>
+                            <td>{{ $book->author?->name ?? 'Chưa có tác giả' }}</td>
                             <td class="text-success fw-semibold">{{ number_format($book->price, 0, ',', '.') }} ₫</td>
                             <td>
                                 @if($book->stock > 5)

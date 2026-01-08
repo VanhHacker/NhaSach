@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
-use App\Models\Customer;
 use App\Models\Order;
 use Illuminate\Http\Request;
 
@@ -16,7 +15,7 @@ class DashboardController extends Controller
         // 🧮 Thống kê tổng số
         $totalBooks = Book::count();
         $totalCategories = Category::count();
-        $totalCustomers = Customer::count();
+        //$totalCustomers = Customer::count();
         $totalOrders = Order::count();
 
         // 💰 Tính tổng doanh thu (nếu có cột total_amount trong orders)
@@ -25,7 +24,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', compact(
             'totalBooks',
             'totalCategories',
-            'totalCustomers',
+            //'totalCustomers',
             'totalOrders',
             'totalRevenue'
         ));

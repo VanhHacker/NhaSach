@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('authors', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->text('bio')->nullable();
+            $table->string('name');           // Tên tác giả
+            $table->string('slug')->unique(); // SEO / route
+            $table->text('bio')->nullable();  // Tiểu sử
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-
     }
 
     /**

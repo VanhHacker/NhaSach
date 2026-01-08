@@ -202,7 +202,7 @@
             </div>
 
             <button class="btn btn-primary w-100">Đăng nhập</button>
-            <button class="btn btn-primary w-100"
+
         </form>
 
     </div>

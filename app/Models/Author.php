@@ -4,18 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+
 class Author extends Model
 {
     protected $fillable = [
         'name',
+        'slug',
         'bio',
         'status',
     ];
-
-    public function inventories()
-    {
-        return $this->hasMany(Inventory::class);
-    }
 
     public function books()
     {

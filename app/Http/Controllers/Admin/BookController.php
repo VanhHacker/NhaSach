@@ -5,22 +5,26 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Author;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class BookController extends Controller
 {
     // 📜 Danh sách sách
-
     public function index(Request $request)
     {
-        $query = Book::with('category');
+        $query = Book::with(['category', 'author']);
 
-        // 🔍 Tìm kiếm theo tên hoặc tác giả
+        // 🔍 Tìm kiếm theo tên sách hoặc tác giả
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = $request->search;
+
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%$search%")
-                    ->orWhere('author', 'like', "%$search%");
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('author', function ($a) use ($search) {
+                        $a->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -29,46 +33,63 @@ class BookController extends Controller
             $query->where('category_id', $request->category_id);
         }
 
-        // ⚙️ Lấy danh sách và danh mục
         $books = $query->get();
-        $categories = Category::all();
+        $categories = Category::orderBy('name')->get();
 
-        return view('admin.books.index', compact('books', 'categories'))
-            ->with([
-                'search' => $request->search,
-                'selectedCategory' => $request->category_id
-            ]);
+        return view('admin.books.index', compact('books', 'categories'));
     }
 
-
-
-    // ➕ Hiển thị form thêm sách
+    // ➕ Form thêm sách
     public function create()
     {
-        $categories = Category::all();
-        return view('admin.books.create', compact('categories'));
+        $authors = Author::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.books.create', compact('authors', 'categories'));
     }
 
     // 💾 Lưu sách mới
     public function store(Request $request)
     {
-        //$name= $request->image;
-        //$price= $request->price;
-        //$quantity= $request->stock;
-        //$category_id= $request->category_id;
-        //$description= $request->description;
         $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|max:2048', // ảnh là tùy chọn
+            'title'        => 'required|string|max:255',
+            'author_id'    => 'nullable|exists:authors,id',
+            'author_name'  => 'nullable|string|max:255',
+            'price'        => 'required|numeric|min:0',
+            'stock'        => 'required|integer|min:0',
+            'category_id'  => 'required|exists:categories,id',
+            'image'        => 'nullable|image|max:2048',
         ]);
 
-        $data = $request->except('image');
+        // ❗ Bắt buộc phải có tác giả
+        if (!$request->author_id && !$request->author_name) {
+            return back()
+                ->withErrors(['author' => 'Vui lòng chọn hoặc nhập tác giả'])
+                ->withInput();
+        }
 
-        // Xử lý upload ảnh nếu có
+        // 🎯 XỬ LÝ TÁC GIẢ (FIX SLUG)
+        if ($request->author_id) {
+            $authorId = $request->author_id;
+        } else {
+            $name = trim($request->author_name);
+            $slug = Str::slug($name);
+
+            $author = Author::firstOrCreate(
+                ['slug' => $slug],          // tránh trùng
+                ['name' => $name]
+            );
+
+            $authorId = $author->id;
+        }
+
+        // 📦 Dữ liệu sách
+        $data = $request->only([
+            'title', 'price', 'stock', 'category_id'
+        ]);
+        $data['author_id'] = $authorId;
+
+        // 📷 Upload ảnh
         if ($request->hasFile('image')) {
             $imageName = time() . '.' . $request->image->extension();
             $request->image->move(public_path('images/books'), $imageName);
@@ -77,44 +98,68 @@ class BookController extends Controller
 
         Book::create($data);
 
-        return redirect()->route('admin.books.index')->with('success', 'Thêm sách thành công!');
+        return redirect()
+            ->route('admin.books.index')
+            ->with('success', 'Thêm sách thành công!');
     }
 
-    // ✏️ Hiển thị form sửa
+    // ✏️ Form sửa
     public function edit($id)
     {
         $book = Book::findOrFail($id);
-        $categories = Category::all();
-        return view('admin.books.edit', compact('book', 'categories'));
-    }
-    // 📖 Hiển thị chi tiết 1 sách
-    public function show($id)
-    {
-        $book = Book::with('category')->findOrFail($id);
-        return view('admin.books.show', compact('book'));
-    }
+        $authors = Author::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
 
+        return view('admin.books.edit', compact('book', 'authors', 'categories'));
+    }
 
     // 🔁 Cập nhật sách
     public function update(Request $request, $id)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|max:2048',
+            'title'        => 'required|string|max:255',
+            'author_id'    => 'nullable|exists:authors,id',
+            'author_name'  => 'nullable|string|max:255',
+            'price'        => 'required|numeric|min:0',
+            'stock'        => 'required|integer|min:0',
+            'category_id'  => 'required|exists:categories,id',
+            'image'        => 'nullable|image|max:2048',
         ]);
 
-        $book = Book::findOrFail($id);
-        $data = $request->except('image');
+        if (!$request->author_id && !$request->author_name) {
+            return back()
+                ->withErrors(['author' => 'Vui lòng chọn hoặc nhập tác giả'])
+                ->withInput();
+        }
 
-        // Nếu có ảnh mới thì xóa ảnh cũ và cập nhật ảnh mới
+        $book = Book::findOrFail($id);
+
+        // 🎯 XỬ LÝ TÁC GIẢ (FIX SLUG)
+        if ($request->author_id) {
+            $authorId = $request->author_id;
+        } else {
+            $name = trim($request->author_name);
+            $slug = Str::slug($name);
+
+            $author = Author::firstOrCreate(
+                ['slug' => $slug],
+                ['name' => $name]
+            );
+
+            $authorId = $author->id;
+        }
+
+        $data = $request->only([
+            'title', 'price', 'stock', 'category_id'
+        ]);
+        $data['author_id'] = $authorId;
+
+        // 📷 Ảnh
         if ($request->hasFile('image')) {
             if ($book->image && file_exists(public_path('images/books/' . $book->image))) {
                 unlink(public_path('images/books/' . $book->image));
             }
+
             $imageName = time() . '.' . $request->image->extension();
             $request->image->move(public_path('images/books'), $imageName);
             $data['image'] = $imageName;
@@ -122,7 +167,9 @@ class BookController extends Controller
 
         $book->update($data);
 
-        return redirect()->route('admin.books.index')->with('success', 'Cập nhật sách thành công!');
+        return redirect()
+            ->route('admin.books.index')
+            ->with('success', 'Cập nhật sách thành công!');
     }
 
     // ❌ Xóa sách
@@ -130,13 +177,14 @@ class BookController extends Controller
     {
         $book = Book::findOrFail($id);
 
-        // Xóa ảnh khỏi thư mục nếu có
         if ($book->image && file_exists(public_path('images/books/' . $book->image))) {
             unlink(public_path('images/books/' . $book->image));
         }
 
         $book->delete();
-        return redirect()->route('admin.books.index')->with('success', 'Xóa sách thành công!');
-    }
 
+        return redirect()
+            ->route('admin.books.index')
+            ->with('success', 'Xóa sách thành công!');
+    }
 }

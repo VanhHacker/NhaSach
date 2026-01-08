@@ -322,12 +322,11 @@
         <a href="{{ url('/admin/orders') }}" class="nav-link {{ request()->is('admin/orders*') ? 'active' : '' }}">
             <i class="bi bi-bag-check"></i> <span>Đơn hàng</span>
         </a>
-        <a href="{{ url('/admin/inventories') }}" class="nav-link {{ request()->is('admin/inventories*') ? 'active' : '' }}">
-            <i class="bi bi-people"></i> <span>Kho hàng</span>
+        <a href="{{ url('/admin/authors') }}" class="nav-link {{ request()->is('admin/authors*') ? 'active' : '' }}">
+            <i class="bi bi-person-lines-fill"></i>
+            <span>Tác giả</span>
         </a>
-        <a>href="{{ url('/') }}" class="nav-link">
-            <i class="bi bi-house-door"></i> <span>Tác giả</span>
-        </a>
+
     </nav>
 
     @auth
@@ -361,7 +360,7 @@
     </div>
 
     <footer>
-        © 2025 <strong>KimDong BookStore Admin</strong> — Laravel + Bootstrap Sidebar. All rights reserved.
+        © 2026 <strong>KimDong BookStore Admin</strong> — Ngo Viet Anh - BKC16233. All rights reserved.
     </footer>
 </div>
 

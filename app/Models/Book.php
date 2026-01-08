@@ -11,23 +11,22 @@ class Book extends Model
 
     protected $fillable = [
         'title',
-        'author',
-        'description',
+        'author_id',
         'price',
         'stock',
         'category_id',
         'image',
-        'status',
     ];
 
-    // 🔹 Định nghĩa quan hệ 1-nhiều ngược: Book thuộc về Category
+    // 📚 Danh mục
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
-// Nhận kho liên quan đến sách
-    public function inventory()
+
+    // ✍️ Tác giả
+    public function author()
     {
-        return $this->hasOne(Inventory::class);
+        return $this->belongsTo(Author::class);
     }
 }

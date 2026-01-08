@@ -7,48 +7,105 @@ use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\AuthorController;
 
-
-// 🧱 TRANG ĐĂNG NHẬP / ĐĂNG XUẤT
+/*
+|--------------------------------------------------------------------------
+| AUTH
+|--------------------------------------------------------------------------
+*/
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// 🧩 NHÓM ROUTE CẦN ĐĂNG NHẬP
+/*
+|--------------------------------------------------------------------------
+| ADMIN (CẦN ĐĂNG NHẬP)
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        // 🏠 Dashboard
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
 
-        // 📚 Sách
+        /*
+        |--------------------------------------------------------------------------
+        | BOOKS
+        |--------------------------------------------------------------------------
+        */
         Route::resource('books', BookController::class);
 
-        // 🏷️ Thể loại
+        /*
+        |--------------------------------------------------------------------------
+        | CATEGORIES
+        |--------------------------------------------------------------------------
+        */
         Route::resource('categories', CategoryController::class);
 
-        // Tác giả
-        Route::get('authors', [CategoryController::class, 'authors'])->name('authors.index');
+        /*
+        |--------------------------------------------------------------------------
+        | AUTHORS
+        |--------------------------------------------------------------------------
+        */
+        Route::resource('authors', AuthorController::class);
 
-        // 👥 Khách hàng
+        /*
+        |--------------------------------------------------------------------------
+        | CUSTOMERS
+        |--------------------------------------------------------------------------
+        */
         Route::resource('customers', CustomerController::class);
 
-        // 🧾 Đơn hàng
-        Route::resource('orders', OrderController::class);
+        /*
+        |--------------------------------------------------------------------------
+        | ORDERS (ADMIN TẠO THỦ CÔNG)
+        |--------------------------------------------------------------------------
+        */
 
-        // 📦 Kho sách
-        Route::resource('inventories', InventoryController::class);
+        // 📋 Danh sách
+        Route::get('orders', [OrderController::class, 'index'])
+            ->name('orders.index');
 
-        // 🔥 Duyệt kho → đưa sang books
-        Route::post('inventories/{inventory}/publish',
-            [InventoryController::class, 'publish']
-        )->name('inventories.publish');
+        // ➕ Tạo đơn (FORM)
+        Route::get('orders/create', [OrderController::class, 'create'])
+            ->name('orders.create');
+
+        // 💾 Lưu đơn
+        Route::post('orders', [OrderController::class, 'store'])
+            ->name('orders.store');
+
+        // ✏️ Form sửa đơn
+        Route::get('orders/{order}/edit', [OrderController::class, 'edit'])
+            ->name('orders.edit');
+
+        // 💾 Cập nhật đơn
+        Route::put('orders/{order}', [OrderController::class, 'update'])
+            ->name('orders.update');
+
+        // 👁️ Chi tiết đơn
+        Route::get('orders/{order}', [OrderController::class, 'show'])
+            ->name('orders.show');
+
+        // 🔄 Đổi trạng thái đơn
+        Route::patch(
+            'orders/{order}/status',
+            [OrderController::class, 'updateStatus']
+        )->name('orders.updateStatus');
     });
 
-// 🔁 Nếu truy cập root "/", chuyển vào login
+/*
+|--------------------------------------------------------------------------
+| ROOT
+|--------------------------------------------------------------------------
+*/
 Route::get('/', function () {
     return redirect()->route('login');
 });

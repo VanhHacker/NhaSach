@@ -41,16 +41,18 @@
                 </div>
             </div>
 
-            <!-- Khách hàng -->
-            <div class="col-md-3">
-                <div class="card stat-card p-3" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
-                    <div class="card-body text-center">
-                        <i class="bi bi-people fs-1"></i>
-                        <h5 class="card-title mt-3">Tổng khách hàng</h5>
-                        <h3 class="fw-bold">{{ $totalCustomers }}</h3>
-                    </div>
-                </div>
-            </div>
+{{--            <!-- Khách hàng -->--}}
+{{--            <div class="col-md-3">--}}
+{{--                //<div class="card stat-card p-3" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">--}}
+{{--                    //<div class="card-body text-center">--}}
+{{--                        //<i class="bi bi-people fs-1"></i>--}}
+{{--                        //<h5 class="card-title mt-3">Tổng khách hàng</h5>--}}
+{{--                        //<h3 class="fw-bold">{{ $totalCustomers }}</h3>--}}
+{{--                    //</div>--}}
+{{--                //</div>/div>--}}
+{{--            </div>--}}
+
+
 
             <!-- Đơn hàng -->
             <div class="col-md-3">

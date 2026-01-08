@@ -12,17 +12,19 @@ return new class extends Migration
     public function up()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->string('customer_name')->nullable();
-            $table->string('customer_phone')->nullable();
-            $table->string('customer_address')->nullable();
+            $table->foreignId('admin_id')
+                ->nullable()
+                ->after('id')
+                ->constrained('users')
+                ->nullOnDelete(); // admin bị xóa → order vẫn giữ
         });
     }
 
     public function down()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn(['customer_name', 'customer_phone', 'customer_address']);
+            $table->dropForeign(['admin_id']);
+            $table->dropColumn('admin_id');
         });
     }
-
 };

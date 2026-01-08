@@ -3,88 +3,97 @@
 @section('title', 'Sửa đơn hàng')
 
 @section('content')
-    <div class="container">
-        <h2 class="mb-4">Sửa đơn hàng #{{ $order->id }}</h2>
+    <div class="p-4">
+        <h2 class="fw-bold mb-4">
+            ✏️ Sửa đơn hàng #{{ $order->id }}
+        </h2>
 
-        <form action="{{ route('admin.orders.update', $order->id) }}" method="POST">
-        @csrf
-            @method('PUT')
+        {{-- Quay lại --}}
+        <a href="{{ route('admin.orders.show', $order) }}"
+           class="btn btn-secondary mb-3">
+            ← Quay lại chi tiết
+        </a>
 
-            <!-- THÔNG TIN KHÁCH HÀNG -->
-            <div class="card p-4 mb-4">
-                <h5 class="mb-3">Thông tin khách hàng</h5>
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <form method="POST" action="{{ route('admin.orders.update', $order) }}">
+                    @csrf
+                    @method('PUT')
 
-                <div class="mb-3">
-                    <label class="form-label">Họ tên</label>
-                    <input type="text" name="customer_name" class="form-control"
-                           value="{{ $order->customer_name }}" required>
-                </div>
+                    {{-- Tên khách hàng --}}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên khách hàng</label>
+                        <input type="text"
+                               name="customer_name"
+                               class="form-control"
+                               value="{{ old('customer_name', $order->customer_name) }}"
+                               required>
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Số điện thoại</label>
-                    <input type="text" name="customer_phone" class="form-control"
-                           value="{{ $order->customer_phone }}" required>
-                </div>
+                    {{-- SĐT --}}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số điện thoại</label>
+                        <input type="text"
+                               name="customer_phone"
+                               class="form-control"
+                               value="{{ old('customer_phone', $order->customer_phone) }}"
+                               required>
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Địa chỉ</label>
-                    <input type="text" name="customer_address" class="form-control"
-                           value="{{ $order->customer_address }}">
-                </div>
+                    {{-- Địa chỉ --}}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ</label>
+                        <textarea name="customer_address"
+                                  class="form-control"
+                                  rows="2">{{ old('customer_address', $order->customer_address) }}</textarea>
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Trạng thái đơn hàng</label>
-                    <select name="status" class="form-select">
-                        <option value="pending" {{ $order->status=='pending'?'selected':'' }}>Chờ xử lý</option>
-                        <option value="processing" {{ $order->status=='processing'?'selected':'' }}>Đang xử lý</option>
-                        <option value="completed" {{ $order->status=='completed'?'selected':'' }}>Hoàn thành</option>
-                        <option value="cancelled" {{ $order->status=='cancelled'?'selected':'' }}>Hủy</option>
-                    </select>
-                </div>
+                    {{-- Trạng thái --}}
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Trạng thái đơn hàng</label>
+                        <select name="status" class="form-select" required>
+                            <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>
+                                Chờ xử lý
+                            </option>
+                            <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>
+                                Đang xử lý
+                            </option>
+                            <option value="shipping" {{ $order->status === 'shipping' ? 'selected' : '' }}>
+                                Đang vận chuyển
+                            </option>
+                            <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>
+                                Hoàn thành
+                            </option>
+                            <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>
+                                Đã hủy
+                            </option>
+                        </select>
+
+                    </div>
+
+
+
+                    <button class="btn btn-primary">
+                        💾 Lưu thay đổi
+                    </button>
+                </form>
             </div>
-
-            <!-- SẢN PHẨM TRONG ĐƠN -->
-            <div class="card p-4">
-                <h5 class="mb-3">Sản phẩm trong đơn</h5>
-
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th>Sách</th>
-                        <th>Giá</th>
-                        <th>Số lượng</th>
-                        <th>Tạm tính</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($order->items as $item)
-                        <tr>
-                            <td>{{ $item->product_name }}</td>
-                            <td>{{ number_format($item->price) }} đ</td>
-
-                            <td width="120px">
-                                <input type="number"
-                                       name="quantity[{{ $item->id }}]"
-                                       class="form-control"
-                                       min="1"
-                                       value="{{ $item->quantity }}">
-                            </td>
-
-                            <td>{{ number_format($item->subtotal) }} đ</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-
-                <h4 class="text-end mt-3">
-                    <strong>Tổng tiền hiện tại:</strong>
-                    {{ number_format($order->total_amount) }} đ
-                </h4>
-            </div>
-
-            <div class="text-end mt-4">
-                <button class="btn btn-primary">Cập nhật đơn hàng</button>
-            </div>
-        </form>
+        </div>
     </div>
+    <script>
+        document.getElementById('orderStatus').addEventListener('change', function () {
+            if (this.value === 'cancelled') {
+                if (!confirm('⚠️ Bạn chắc chắn muốn HỦY đơn hàng này? Hành động này không thể hoàn tác!')) {
+                    this.value = '{{ $order->status }}';
+                }
+            }
+
+            if (this.value === 'completed') {
+                if (!confirm('✅ Xác nhận hoàn thành đơn hàng? Kho sẽ bị trừ.')) {
+                    this.value = '{{ $order->status }}';
+                }
+            }
+        });
+    </script>
+
 @endsection

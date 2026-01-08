@@ -54,6 +54,8 @@
             <label>Trạng thái</label>
             <select name="status" class="form-control">
                 <option value="pending">Chờ xử lý</option>
+                <option value="processing">Đang xử lý</option>
+                <option value="shipping">Đang giao hàng</option>
                 <option value="completed">Hoàn thành</option>
                 <option value="cancelled">Hủy</option>
             </select>
